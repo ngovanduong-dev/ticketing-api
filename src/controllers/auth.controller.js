@@ -9,7 +9,6 @@ const registerSchema = z.object({
   email: z.string().email('Invalid email format'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
   name: z.string().min(1).max(100),
-  role: z.enum(['ORGANIZER', 'ATTENDEE']).default('ATTENDEE'),
 });
 
 const loginSchema = z.object({
@@ -23,7 +22,7 @@ const signToken = (userId) =>
   });
 
 const register = catchAsync(async (req, res) => {
-  const { email, password, name, role } = registerSchema.parse(req.body);
+  const { email, password, name } = registerSchema.parse(req.body);
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) throw new AppError('Email already registered', 409);
@@ -31,7 +30,7 @@ const register = catchAsync(async (req, res) => {
   const hashedPassword = await bcrypt.hash(password, 12);
 
   const user = await prisma.user.create({
-    data: { email, password: hashedPassword, name, role },
+    data: { email, password: hashedPassword, name, role: 'ATTENDEE' },
     select: { id: true, email: true, name: true, role: true, createdAt: true },
   });
 
