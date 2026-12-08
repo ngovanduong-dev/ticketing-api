@@ -86,6 +86,7 @@ model IdempotencyRecord {
 }
 
 enum Role {
+  ADMIN
   ORGANIZER
   ATTENDEE
 }

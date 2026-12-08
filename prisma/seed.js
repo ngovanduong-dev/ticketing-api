@@ -62,6 +62,16 @@ async function main() {
         role: 'ATTENDEE',
       },
     }),
+    prisma.user.upsert({
+      where: { email: 'admin@test.com' },
+      update: { password, name: 'Test Admin', role: 'ADMIN' },
+      create: {
+        email: 'admin@test.com',
+        password,
+        name: 'Test Admin',
+        role: 'ADMIN',
+      },
+    }),
   ]);
 
   const events = [
@@ -111,6 +121,7 @@ async function main() {
   );
 
   console.log('Seed completed.');
+  console.log(`Admin: admin@test.com / ${TEST_PASSWORD}`);
   console.log(`Organizer: organizer@test.com / ${TEST_PASSWORD}`);
   console.log(`Attendee: attendee@test.com / ${TEST_PASSWORD}`);
 }

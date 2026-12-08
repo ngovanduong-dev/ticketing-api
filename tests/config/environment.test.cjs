@@ -50,3 +50,20 @@ test('validates required runtime configuration without disclosing values', () =>
     });
   }
 });
+
+test('enforces minimum JWT_SECRET length in production without leaking the secret', () => {
+  const valid = { DATABASE_URL: target, NODE_ENV: 'production' };
+  const shortSecret = 'short-secret-value';
+  assert.throws(
+    () => validateEnvironment({ ...valid, JWT_SECRET: shortSecret }),
+    (error) => {
+      assert.match(error.message, /JWT_SECRET.*32/);
+      assert.doesNotMatch(error.message, new RegExp(shortSecret));
+      return true;
+    }
+  );
+  assert.deepEqual(
+    validateEnvironment({ ...valid, JWT_SECRET: 'a'.repeat(32) }),
+    { port: 3000 }
+  );
+});
