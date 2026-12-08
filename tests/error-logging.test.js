@@ -33,4 +33,24 @@ describe('error logging middleware', () => {
       'Unexpected error'
     );
   });
+
+  it.each([
+    [{ code: 'P2002', meta: { target: ['email'] } }, 'email already exists'],
+    [{ code: 'P2002', meta: { driverAdapterError: {} } }, 'Resource already exists'],
+    [{ code: 'P2002' }, 'Resource already exists'],
+  ])('maps Prisma P2002 errors cleanly to 409 (%j)', async (prismaError, expectedMessage) => {
+    const app = express();
+    app.get('/conflict', (req, res, next) => {
+      next(Object.assign(new Error('Unique constraint failed'), prismaError));
+    });
+    app.use(errorHandler);
+
+    const res = await request(app).get('/conflict');
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({
+      status: 'error',
+      message: expectedMessage,
+    });
+  });
 });

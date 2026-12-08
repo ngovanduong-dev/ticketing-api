@@ -90,7 +90,7 @@ test('server rejects missing or invalid configuration before importing app or da
 
 test('server loads intended environment before the application import', () => {
   const result = probe('src/server.js', {}, {
-    '.env': `DATABASE_URL=${target}\nJWT_SECRET=test-secret\nNODE_ENV=production`,
+    '.env': `DATABASE_URL=${target}\nJWT_SECRET=production-test-secret-at-least-32-chars\nNODE_ENV=production`,
   });
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.observed.imports.includes('./app'));
