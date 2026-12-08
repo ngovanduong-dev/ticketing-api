@@ -18,9 +18,13 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (err.code === 'P2002') {
+    const target = err.meta?.target;
+    const field = Array.isArray(target) && target.length > 0
+      ? target.join(', ')
+      : 'Resource';
     return res.status(409).json({
       status: 'error',
-      message: `${err.meta?.target?.join(', ')} already exists`,
+      message: `${field} already exists`,
     });
   }
 

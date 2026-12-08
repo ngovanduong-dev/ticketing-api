@@ -24,6 +24,9 @@ function validateEnvironment(env = process.env) {
   if (typeof env.JWT_SECRET !== 'string' || !env.JWT_SECRET.trim()) {
     throw new Error('Missing required environment variable: JWT_SECRET');
   }
+  if (env.NODE_ENV === 'production' && env.JWT_SECRET.trim().length < 32) {
+    throw new Error('JWT_SECRET must be at least 32 characters in production');
+  }
 
   const port = env.PORT || '3000';
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
